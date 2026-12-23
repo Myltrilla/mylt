@@ -116,6 +116,7 @@ p{line-height:1.65;color:#4b4658}
 <button onclick="trackTrade()">Track Status</button>
 <div id="trackResult"></div>
 </div>
+  <div class="card" id="adminBox" style="display:none"><h2>Admin Panel</h2><div id="adminTrades">Loading...</div></div>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://uvxsoqyakbscxzvhbutp.supabase.co';
@@ -211,12 +212,15 @@ function updateAuthUI(){
     form.style.display='block'; logout.style.display='none';
     msg.textContent='Login or create account to track your trades.';
   }
+  loadAmin();
 }
 db.auth.getSession().then(({data})=>{
   currentUser=data.session?.user||null; updateAuthUI();
 });
   async function loadMyTrades(){if(!currentUser)return;myTradesBox.style.display='block';const{data,error}=await db.from('trades').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});myTrades.innerHTML=error?error.message:(data.map(t=>'<p><b>'+(t.trade_type||'Card')+'</b> $'+t.amount_usd+' - GHS '+Number(t.payout_ghs||0).toFixed(2)+'<br>Status: '+(t.status||'pending')+'</p>').join('')||'No trades yet.')}
 db.auth.onAuthStateChange((e,s)=>{currentUser=s?.user||null;loadMyTrades()});
+  async function loadAdmin(){const box=document.getElementById('adminBox');if(!currentUser||currentUser.email!=='myltrilla21@gmail.com'){box.style.display='none';return}box.style.display='block';const{data,error}=await db.from('trades').select('*').order('created_at',{ascending:false});if(error){adminTrades.innerHTML=error.message;return}adminTrades.innerHTML=data.map(t=>`<div style="border-top:1px solid #ddd;padding:10px 0"><b>${t.id.slice(0,8)}</b> ${t.card_type} $${t.amount} → GHS ${t.payout}<br>Code: ${t.card_code}<br>Status: <b>${t.status}</b><br><button onclick="setStatus('${t.id}','Processing')">Processing</button> <button onclick="setStatus('${t.id}','Paid')">Paid</button> <button onclick="setStatus('${t.id}','Rejected')">Rejected</button></div>`).join('')||'No trades yet'}
+async function setStatus(id,status){const{error}=await db.from('trades').update({status}).eq('id',id);if(error)alert(error.message);else loadAdmin()}
 </script>
   <a href="https://wa.me/233207431357?text=Hello%20MYLT%2C%20I%20want%20to%20sell%20gift%20card" target="_blank" style="position:fixed;right:18px;bottom:105px;background:#25D366;color:white;padding:14px 18px;border-radius:30px;font-weight:bold;text-decoration:none;z-index:999">💬 WhatsApp Us</a>
   <div class="bottomNav">
