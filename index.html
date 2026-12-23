@@ -1,234 +1,157 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MYLT - Trade Gift Cards & Crypto</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gift Card Exchange Ghana</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
-*{box-sizing:border-box}
-body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(180deg,#7b2ff7 0,#3b1fd6 34%,#f4f4f8 34.1%);color:#171321;padding-bottom:105px;min-height:100vh}
-header{padding:46px 20px 28px;text-align:center;color:#fff}
-h1{margin:0;font-size:58px;font-weight:900;letter-spacing:5px;color:#fff}
-header p{color:#e9e2ff;line-height:1.6;font-weight:600}
-.card{max-width:720px;margin:18px auto;background:#fff;color:#171321;border-radius:28px;padding:24px;box-shadow:0 20px 45px rgba(35,10,90,.22)}
-@media(max-width:760px){.card{margin:14px}}
-h2{margin-top:0;font-size:25px;font-weight:900}
-select,input,textarea{width:100%;padding:16px;margin:8px 0 14px;border-radius:16px;border:1px solid #e4e0f2;background:#f7f5ff;color:#171321;font-size:16px;outline:none}
-select:focus,input:focus{border-color:#7b2ff7;background:#fff}
-button{width:100%;padding:17px;margin:8px 0;border:0;border-radius:999px;background:linear-gradient(90deg,#7b2ff7,#2f6bff);color:#fff;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 12px 28px rgba(90,45,220,.35)}
-button:active{transform:scale(.98)}
-label{font-size:12px;font-weight:800;color:#777084;text-transform:uppercase;letter-spacing:.6px}
-.hidden{display:none}
-#result{font-size:36px;font-weight:900;color:#00a86b;margin:8px 0}
-p{line-height:1.65;color:#4b4658}
-.bottomNav{position:fixed;left:14px;right:14px;bottom:14px;max-width:720px;margin:auto;background:#fff;border-radius:24px;box-shadow:0 18px 45px rgba(0,0,0,.25);display:flex;justify-content:space-around;padding:12px 6px;z-index:998}
-.bottomNav a{text-decoration:none;color:#6d28d9;font-size:12px;font-weight:800;text-align:center}
-.bottomNav span{display:block;font-size:21px}
-  .rate{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #eee9ff;font-weight:700}
-.brandGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.brand{border:0;border-radius:20px;padding:20px 8px;color:#fff;font-weight:900;cursor:pointer;text-align:center}
-.brand span{display:block;font-size:30px;margin-bottom:7px}
+body{font-family:Arial,sans-serif;background:#f3f4f6;margin:0;padding:20px;color:#111}
+.card{max-width:520px;margin:20px auto;background:#fff;padding:20px;border-radius:16px;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+input,select,button{width:100%;padding:12px;margin:6px 0;border:1px solid #ddd;border-radius:10px;box-sizing:border-box}
+button{background:#16a34a;color:#fff;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#374151}
+.trade{border-top:1px solid #ddd;padding:10px 0}
+.trade button{width:auto;padding:8px 14px;margin-right:6px}
+.rate{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid #eee}
 </style>
 </head>
 <body>
-<header><h1>MYLT</h1><p>Trade Gift Cards & Crypto<br>Get Paid to MoMo or Bank</p></header>
-  <div class="card" id="authCard">
-  <h2 id="authTitle">Welcome to MYLT</h2>
-  <p id="authMsg">Login or create account to track your trades.</p>
-  <div id="authForm">
-    <input id="authEmail" type="email" placeholder="Email">
-    <input id="authPass" type="password" placeholder="Password">
-    <button onclick="signInUser()">Login</button>
-    <button onclick="signUpUser()">Create Account</button>
-  </div>
-  <button id="logoutBtn" onclick="signOutUser()" style="display:none">Logout</button>
+
+<div class="card">
+<h2>Gift Card Exchange Ghana</h2>
+<p>Sell gift cards, get paid in GHS.</p>
+<div id="authForm">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+<button class="secondary" onclick="signup()">Create account</button>
 </div>
-  <div id="myTradesBox" style="display:none;max-width:520px;margin:20px auto;background:white;color:black;padding:20px;border-radius:16px">
-  <h3>My Trades</h3>
-  <div id="myTrades">Loading...</div>
-</div>
-  <div id="adminPanel" style="display:none;max-width:520px;margin:20px auto;background:white;padding:20px;border-radius:16px"><h3>Admin Panel</h3><div id="adminTrades">Loading...</div></div>
-  <div class="card">
-<h2>Sell Gift Cards</h2>
-<div class="brandGrid">
-<button class="brand" style="background:#111" onclick="pickCard(0)"><span>🍎</span>Apple</button>
-<button class="brand" style="background:#171a21" onclick="pickCard(2)"><span>🎮</span>Steam</button>
-<button class="brand" style="background:#00a651" onclick="pickCard(3)"><span>🐍</span>Razer</button>
-<button class="brand" style="background:#ff9900" onclick="pickCard(5)"><span>📦</span>Amazon</button>
-<button class="brand" style="background:#4285f4" onclick="pickCard(4)"><span>▶️</span>Google Play</button>
-<button class="brand" style="background:#26a17b" onclick="pickCard(6)"><span>₮</span>USDT</button>
-</div>
+<p id="userEmail"></p>
+<button id="logoutBtn" class="secondary" style="display:none" onclick="logout()">Logout</button>
+<p id="authMsg"></p>
 </div>
 
-<div class="card" id="tradeCard">
-<h2>Submit Trade</h2>
-<label>Full Name</label><input id="name" placeholder="Your full name">
-<label>Phone</label><input id="phone" placeholder="05XXXXXXXX">
-<label>Trading</label>
-<select id="type" onchange="calc()">
-<option value="8.80">Apple Physical</option><option value="8.20">Apple E-code</option>
-<option value="8.50">Steam</option><option value="8.50">Razer Gold</option>
-<option value="7.00">Google Play</option><option value="4.80">Amazon</option>
-<option value="10.70">USDT Crypto</option>
+<div class="card" id="myTradesBox" style="display:none">
+<h3>My Trades</h3>
+<div id="myTrades">Loading...</div>
+</div>
+
+<div class="card" id="adminPanel" style="display:none">
+<h3>Admin Panel</h3>
+<div id="adminTrades">Loading...</div>
+</div>
+
+<div class="card">
+<h3>Sell Gift Card</h3>
+<input id="fullName" placeholder="Full name">
+<input id="phone" placeholder="Phone / MoMo number">
+<select id="tradeType" onchange="calc()">
+<option value="Apple Physical" data-rate="880">Apple Physical - 880</option>
+<option value="Apple E-code" data-rate="850">Apple E-code - 850</option>
+<option value="Steam Physical" data-rate="800">Steam Physical - 800</option>
+<option value="Steam E-code" data-rate="770">Steam E-code - 770</option>
+<option value="Razer Gold" data-rate="820">Razer Gold - 820</option>
+<option value="Xbox" data-rate="750">Xbox - 750</option>
+<option value="Google Play" data-rate="700">Google Play - 700</option>
+<option value="Amazon Physical" data-rate="780">Amazon Physical - 780</option>
+<option value="Amazon E-code" data-rate="730">Amazon E-code - 730</option>
+<option value="Vanilla" data-rate="760">Vanilla - 760</option>
 </select>
-<label>Amount USD</label><input id="amount" type="number" placeholder="e.g. 100" oninput="calc()">
-<p>You will receive:</p><p id="result">GH₵0.00</p>
-<label>Card Code / TXID</label><input id="code" placeholder="Enter code">
-<label>Upload Gift Card Photo</label>
-<input id="photo" type="file" accept="image/*">
-<h3>Payout</h3>
-<select id="payout" onchange="showPayout()"><option value="momo">Mobile Money</option><option value="bank">Bank</option></select>
-<div id="momoBox">
-<select id="network"><option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option></select>
-<input id="momoNumber" placeholder="MoMo Number"><input id="momoName" placeholder="MoMo Name">
-</div>
-<div id="bankBox" class="hidden">
-<select id="bankName"><option>GCB Bank</option><option>Stanbic</option><option>Absa</option><option>Ecobank</option><option>Fidelity</option><option>Access</option><option>Zenith</option><option>CalBank</option><option>Other</option></select>
-<input id="bankAccount" placeholder="Account Number"><input id="bankAccountName" placeholder="Account Name">
-</div>
-<button onclick="submitTrade()">Submit Trade</button><p id="msg"></p>
-</div>
-
-  <div class="card" id="trackCard">
-<h2>Track Your Trade</h2>
-    <div class="card" id="ratesCard">
-<h2>Live Rates</h2>
-<div id="ratesTable">Loading rates...</div>
-<p style="color:#aaa">Rates update automatically. Final payout confirmed after card verification.</p>
+<input id="amountUsd" type="number" placeholder="Amount USD" oninput="calc()">
+<p><b>You receive: GHS <span id="payout">0</span></b></p>
+<select id="payoutMethod">
+<option>MTN MoMo</option><option>Telecel Cash</option><option>AT Money</option><option>Bank</option>
+</select>
+<input id="cardCode" placeholder="Card code / TXID">
+<button onclick="submitTrade()">Submit Trade</button>
+<p id="sellMsg"></p>
 </div>
 
 <div class="card">
-<h2>Why Choose MYLT?</h2>
-<p>⚡ Fast verification and payout</p>
-<p>🔒 Secure trade submission</p>
-<p>📱 Track your trade status anytime</p>
-<p>💰 Best rates in Ghana</p>
+<h3>Track Trade</h3>
+<input id="trackId" placeholder="Enter full Trade ID">
+<button onclick="trackTrade()">Track</button>
+<p id="trackResult"></p>
 </div>
 
 <div class="card">
-<h2>FAQ</h2>
-<p><b>How long payout take?</b><br>Usually 5-30 minutes after verification.</p>
-<p><b>Which payout methods?</b><br>MTN MoMo, Telecel Cash, AirtelTigo Money, Bank Transfer.</p>
-<p><b>How I track trade?</b><br>Use Track Your Trade below with your phone number.</p>
-<p><b>Card rejected?</b><br>Status go show Rejected, contact support on WhatsApp.</p>
+<h3>Rates per $100</h3>
+<div class="rate"><span>Apple Physical</span><b>GHS 880</b></div>
+<div class="rate"><span>Apple E-code</span><b>GHS 850</b></div>
+<div class="rate"><span>Steam Physical</span><b>GHS 800</b></div>
+<div class="rate"><span>Steam E-code</span><b>GHS 770</b></div>
+<div class="rate"><span>Razer Gold</span><b>GHS 820</b></div>
+<div class="rate"><span>Xbox</span><b>GHS 750</b></div>
+<div class="rate"><span>Google Play</span><b>GHS 700</b></div>
+<div class="rate"><span>Amazon Physical</span><b>GHS 780</b></div>
+<div class="rate"><span>Amazon E-code</span><b>GHS 730</b></div>
+<div class="rate"><span>Vanilla</span><b>GHS 760</b></div>
 </div>
-<label>Enter phone number used for trade</label>
-<input id="trackPhone" placeholder="05XXXXXXXX">
-<button onclick="trackTrade()">Track Status</button>
-<div id="trackResult"></div>
-</div>
-  <div class="card" id="adminBox" style="display:none"><h2>Admin Panel</h2><div id="adminTrades">Loading...</div></div>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
 const SUPABASE_URL='https://uvxsoqyakbscxzvhbutp.supabase.co';
-const SUPABASE_KEY='sb_publishable_QBM83cErbDgIlArh9m-i4Q_pqoF0l2Z';
-    async function loadRates(){
-try{
-let res=await fetch(SUPABASE_URL+'/rest/v1/rates?select=*',{headers:{'apikey':SUPABASE_KEY}});
-let data=await res.json();
-let sel=document.getElementById('type');
-data.forEach(r=>{
-for(let o of sel.options){if(o.text===r.trade_type){o.value=r.rate;}}
-});
-  document.getElementById('ratesTable').innerHTML=data.map(r=>`<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #333"><span>${r.trade_type}</span><b style="color:#25D366">GH₵${r.rate}/$1</b></div>`).join('');
-calc();
-}catch(e){}
+const SUPABASE_ANON_KEY='sb_publishable_QBM83cErbDgIlArh9m-i4Q_pqoF0l2Z';
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+const ADMIN_EMAIL='myltrilla21@gmail.com';
+let currentUser=null;
+
+async function signup(){const{error}=await db.auth.signUp({email:email.value,password:password.value});authMsg.textContent=error?error.message:'Account created. Login now.';}
+async function login(){const{error}=await db.auth.signInWithPassword({email:email.value,password:password.value});authMsg.textContent=error?error.message:'Logged in.';updateAuthUI();}
+async function logout(){await db.auth.signOut();updateAuthUI();}
+
+async function updateAuthUI(){
+const{data:{user}}=await db.auth.getUser();currentUser=user;
+authForm.style.display=user?'none':'block';
+userEmail.textContent=user?('Logged in as '+user.email):'';
+logoutBtn.style.display=user?'block':'none';
+myTradesBox.style.display=user?'block':'none';
+adminPanel.style.display=(user&&user.email===ADMIN_EMAIL)?'block':'none';
+if(user){loadMyTrades();loadAdmin();}
 }
-loadRates();
-function calc(){let r=parseFloat(document.getElementById('type').value);let a=parseFloat(document.getElementById('amount').value)||0;document.getElementById('result').innerText='GH₵'+(r*a).toFixed(2);}
-function showPayout(){let p=document.getElementById('payout').value;document.getElementById('momoBox').classList.toggle('hidden',p!=='momo');document.getElementById('bankBox').classList.toggle('hidden',p!=='bank');}
+
+function calc(){const rate=+tradeType.selectedOptions[0].dataset.rate;const amt=+amountUsd.value||0;payout.textContent=(amt*rate/100).toFixed(2);return amt*rate/100;}
+
 async function submitTrade(){
-  if(!currentUser){
-  alert('Please login first to submit a trade.');
-  document.getElementById('authCard').scrollIntoView({behavior:'smooth'});
-  return;
+if(!currentUser){sellMsg.textContent='Login first.';return;}
+const{data,error}=await db.from('trades').insert({
+user_id:currentUser.id,full_name:fullName.value,phone:phone.value,
+trade_type:tradeType.value,amount_usd:+amountUsd.value,payout_ghs:calc(),
+payout_method:payoutMethod.value,card_code_or_txid:cardCode.value,status:'pending'
+}).select().single();
+sellMsg.textContent=error?error.message:('Trade submitted. ID: '+data.id);
+loadMyTrades();loadAdmin();
 }
-let sel=document.getElementById('type');let rate=parseFloat(sel.value);let amount=parseFloat(document.getElementById('amount').value);
-if(!document.getElementById('name').value||!amount){alert('Name and amount required');return;}
-document.getElementById('msg').innerText='Uploading photo...';
-let imageUrl='';let file=document.getElementById('photo').files[0];
-if(file){
-let fileName=Date.now()+'-'+file.name.replace(/\s+/g,'-');
-let up=await fetch(SUPABASE_URL+'/storage/v1/object/trade-images/'+fileName,{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':file.type},body:file});
-if(up.ok){imageUrl=SUPABASE_URL+'/storage/v1/object/public/trade-images/'+fileName;}else{document.getElementById('msg').innerText='Photo upload failed: '+await up.text();return;}
+
+async function loadMyTrades(){
+if(!currentUser)return;
+const{data,error}=await db.from('trades').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});
+if(error){myTrades.innerHTML=error.message;return;}
+myTrades.innerHTML=data.map(t=>`<div class="trade"><b>${t.id.slice(0,8)}</b> ${t.trade_type} $${t.amount_usd} - GHS ${t.payout_ghs}<br>Status: ${t.status||'pending'}</div>`).join('')||'No trades yet.';
 }
-document.getElementById('msg').innerText='Submitting...';
-let data={full_name:document.getElementById('name').value,phone:document.getElementById('phone').value,trade_type:sel.options[sel.selectedIndex].text,amount_usd:amount,rate_ghs:rate,payout_ghs:rate*amount,card_code_or_txid:document.getElementById('code').value,payout_method:document.getElementById('payout').value,momo_network:document.getElementById('network').value,momo_number:document.getElementById('momoNumber').value,momo_name:document.getElementById('momoName').value,bank_name:document.getElementById('bankName').value,bank_account_number:document.getElementById('bankAccount').value,bank_account_name:document.getElementById('bankAccountName').value,image_url:imageUrl,status:'Pending'};
-  data.user_id=currentUser.id;
-let res=await fetch(SUPABASE_URL+'/rest/v1/trades',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(data)});
-if(res.ok){document.getElementById('msg').innerText='Success. Pending verification.';alert('MYLT: Submitted');}else{document.getElementById('msg').innerText='Error: '+await res.text();}
+
+async function loadAdmin(){
+const{data:{user}}=await db.auth.getUser();
+if(!user||user.email!==ADMIN_EMAIL){adminPanel.style.display='none';return;}
+adminPanel.style.display='block';
+const{data,error}=await db.from('trades').select('*').order('created_at',{ascending:false});
+if(error){adminTrades.innerHTML=error.message;return;}
+adminTrades.innerHTML=data.map(t=>`<div class="trade"><b>${t.id.slice(0,8)}</b> ${t.full_name} ${t.phone}<br>${t.trade_type} $${t.amount_usd} → GHS ${t.payout_ghs}<br>${t.payout_method} ${t.card_code_or_txid}<br>Status: ${t.status||'pending'}<br><button onclick="setStatus('${t.id}','approved')">Approve</button><button onclick="setStatus('${t.id}','rejected')">Reject</button></div>`).join('')||'No trades yet.';
 }
-  async function trackTrade(){
-let phone=document.getElementById('trackPhone').value.trim();
-if(!phone){alert('Enter phone number');return;}
-document.getElementById('trackResult').innerHTML='Checking...';
-let res=await fetch(SUPABASE_URL+'/rest/v1/rpc/track_trades',{
-method:'POST',
-headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
-body:JSON.stringify({phone_input:phone})
-});
-let data=await res.json();
-if(!res.ok){document.getElementById('trackResult').innerHTML='Error: '+JSON.stringify(data);return;}
-if(!data.length){document.getElementById('trackResult').innerHTML='<p>No trade found for this number.</p>';return;}
-document.getElementById('trackResult').innerHTML=data.map(t=>`
-<div style="background:#111;padding:14px;border-radius:12px;margin-top:12px;line-height:1.6">
-<b>${t.trade_type}</b> $${t.amount_usd}<br>
-Payout: <b>GH₵${Number(t.payout_ghs).toFixed(2)}</b><br>
-Status: <b style="color:${t.status==='Paid'?'#25D366':'#ffb020'}">${t.status}</b><br>
-<small>${new Date(t.created_at).toLocaleString()}</small>
-</div>`).join('');
+
+async function setStatus(id,status){
+const{error}=await db.from('trades').update({status}).eq('id',id);
+if(error){alert(error.message);return;}
+loadAdmin();loadMyTrades();
 }
-    function pickCard(i){
-document.getElementById('type').selectedIndex=i;
-calc();
-document.getElementById('tradeCard').scrollIntoView({behavior:'smooth'});
+
+async function trackTrade(){
+const{data,error}=await db.from('trades').select('*').eq('id',trackId.value.trim()).maybeSingle();
+trackResult.textContent=error?error.message:(data?('Status: '+(data.status||'pending')):'Trade not found.');
 }
-  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let currentUser = null;
-async function signUpUser(){
-  const email=document.getElementById('authEmail').value.trim();
-  const password=document.getElementById('authPass').value;
-  const {error}=await db.auth.signUp({email,password});
-  if(error) return alert(error.message);
-  alert('Account created. Now click Login.');
-}
-async function signInUser(){
-  const email=document.getElementById('authEmail').value.trim();
-  const password=document.getElementById('authPass').value;
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  if(error) return alert(error.message);
-  currentUser=data.user; updateAuthUI();
-}
-async function signOutUser(){
-  await db.auth.signOut(); currentUser=null; updateAuthUI();
-}
-function updateAuthUI(){
-  const form=document.getElementById('authForm');
-  const logout=document.getElementById('logoutBtn');
-  const msg=document.getElementById('authMsg');
-  if(currentUser){
-    form.style.display='none'; logout.style.display='block';
-    msg.textContent='Logged in as '+currentUser.email;
-  }else{
-    form.style.display='block'; logout.style.display='none';
-    msg.textContent='Login or create account to track your trades.';
-  }
-  loadAdmin();
-}
-db.auth.getSession().then(({data})=>{
-  currentUser=data.session?.user||null; updateAuthUI();
-});
-  async function loadMyTrades(){if(!currentUser)return;myTradesBox.style.display='block';const{data,error}=await db.from('trades').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});myTrades.innerHTML=error?error.message:(data.map(t=>'<p><b>'+(t.trade_type||'Card')+'</b> $'+t.amount_usd+' - GHS '+Number(t.payout_ghs||0).toFixed(2)+'<br>Status: '+(t.status||'pending')+'</p>').join('')||'No trades yet.')}
-db.auth.onAuthStateChange((e,s)=>{currentUser=s?.user||null;loadMyTrades()});loadAdmin();
-async function loadAdmin(){const{data:{user}}=await db.auth.getUser();if(!user||user.email!=='myltrilla21@gmail.com'){adminPanel.style.display='none';return}adminPanel.style.display='block';const{data,error}=await db.from('trades').select('*').order('created_at',{ascending:false});if(error){adminTrades.innerHTML=error.message;return}adminTrades.innerHTML=data.map(t=>`<div style="border-top:1px solid #ddd;padding:10px 0"><b>${t.id.slice(0,8)}</b> ${t.full_name} ${t.phone}<br>${t.trade_type} $${t.amount_usd} → GHS ${t.payout_ghs}<br>${t.payout_method} ${t.card_code_or_txid}<br>Status: ${t.status||'pending'}<br><button onclick="setStatus('${t.id}','approved')">Approve</button> <button onclick="setStatus('${t.id}','rejected')">Reject</button></div>`).join('')||'No trades yet.'}
-async function setStatus(id,status){const{error}=await db.from('trades').update({status}).eq('id',id);if(error)alert(error.message);else loadAdmin()}
+
+db.auth.onAuthStateChange(()=>updateAuthUI());
+updateAuthUI();calc();
 </script>
-  <a href="https://wa.me/233207431357?text=Hello%20MYLT%2C%20I%20want%20to%20sell%20gift%20card" target="_blank" style="position:fixed;right:18px;bottom:105px;background:#25D366;color:white;padding:14px 18px;border-radius:30px;font-weight:bold;text-decoration:none;z-index:999">💬 WhatsApp Us</a>
-  <div class="bottomNav">
-<a href="#"><span>🏠</span>Home</a>
-<a href="#ratesCard"><span>💱</span>Rates</a>
-<a href="#tradeCard"><span>🎁</span>Trade</a>
-<a href="#trackCard"><span>📦</span>Track</a>
-</div>
 </body>
 </html>
