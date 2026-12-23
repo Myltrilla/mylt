@@ -32,6 +32,17 @@ p{line-height:1.65;color:#4b4658}
 </head>
 <body>
 <header><h1>MYLT</h1><p>Trade Gift Cards & Crypto<br>Get Paid to MoMo or Bank</p></header>
+  <div class="card" id="authCard">
+  <h2 id="authTitle">Welcome to MYLT</h2>
+  <p id="authMsg">Login or create account to track your trades.</p>
+  <div id="authForm">
+    <input id="authEmail" type="email" placeholder="Email">
+    <input id="authPass" type="password" placeholder="Password">
+    <button onclick="signInUser()">Login</button>
+    <button onclick="signUpUser()">Create Account</button>
+  </div>
+  <button id="logoutBtn" onclick="signOutUser()" style="display:none">Logout</button>
+</div>
   <div class="card">
 <h2>Sell Gift Cards</h2>
 <div class="brandGrid">
@@ -101,7 +112,8 @@ p{line-height:1.65;color:#4b4658}
 <button onclick="trackTrade()">Track Status</button>
 <div id="trackResult"></div>
 </div>
-  <script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const SUPABASE_URL='https://uvxsoqyakbscxzvhbutp.supabase.co';
 const SUPABASE_KEY='sb_publishable_QBM83cErbDgIlArh9m-i4Q_pqoF0l2Z';
     async function loadRates(){
@@ -160,6 +172,41 @@ calc();
 document.getElementById('tradeCard').scrollIntoView({behavior:'smooth'});
 }
   </script>
+  const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let currentUser = null;
+async function signUpUser(){
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPass').value;
+  const {error}=await db.auth.signUp({email,password});
+  if(error) return alert(error.message);
+  alert('Account created. Now click Login.');
+}
+async function signInUser(){
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPass').value;
+  const {data,error}=await db.auth.signInWithPassword({email,password});
+  if(error) return alert(error.message);
+  currentUser=data.user; updateAuthUI();
+}
+async function signOutUser(){
+  await db.auth.signOut(); currentUser=null; updateAuthUI();
+}
+function updateAuthUI(){
+  const form=document.getElementById('authForm');
+  const logout=document.getElementById('logoutBtn');
+  const msg=document.getElementById('authMsg');
+  if(currentUser){
+    form.style.display='none'; logout.style.display='block';
+    msg.textContent='Logged in as '+currentUser.email;
+  }else{
+    form.style.display='block'; logout.style.display='none';
+    msg.textContent='Login or create account to track your trades.';
+  }
+}
+db.auth.getSession().then(({data})=>{
+  currentUser=data.session?.user||null; updateAuthUI();
+});
+</script>
   <a href="https://wa.me/233207431357?text=Hello%20MYLT%2C%20I%20want%20to%20sell%20gift%20card" target="_blank" style="position:fixed;right:18px;bottom:105px;background:#25D366;color:white;padding:14px 18px;border-radius:30px;font-weight:bold;text-decoration:none;z-index:999">💬 WhatsApp Us</a>
   <div class="bottomNav">
 <a href="#"><span>🏠</span>Home</a>
