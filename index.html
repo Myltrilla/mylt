@@ -58,7 +58,14 @@ label{font-size:14px;color:#ccc}
 <button onclick="submitTrade()">Submit Trade</button><p id="msg"></p>
 </div>
 
-<script>
+  <div class="card">
+<h2>Track Your Trade</h2>
+<label>Enter phone number used for trade</label>
+<input id="trackPhone" placeholder="05XXXXXXXX">
+<button onclick="trackTrade()">Track Status</button>
+<div id="trackResult"></div>
+</div>
+  <script>
 const SUPABASE_URL='https://uvxsoqyakbscxzvhbutp.supabase.co';
 const SUPABASE_KEY='sb_publishable_QBM83cErbDgIlArh9m-i4Q_pqoF0l2Z';
 function calc(){let r=parseFloat(document.getElementById('type').value);let a=parseFloat(document.getElementById('amount').value)||0;document.getElementById('result').innerText='GH₵'+(r*a).toFixed(2);}
@@ -78,6 +85,26 @@ let data={full_name:document.getElementById('name').value,phone:document.getElem
 let res=await fetch(SUPABASE_URL+'/rest/v1/trades',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(data)});
 if(res.ok){document.getElementById('msg').innerText='Success. Pending verification.';alert('MYLT: Submitted');}else{document.getElementById('msg').innerText='Error: '+await res.text();}
 }
-</script>
+  async function trackTrade(){
+let phone=document.getElementById('trackPhone').value.trim();
+if(!phone){alert('Enter phone number');return;}
+document.getElementById('trackResult').innerHTML='Checking...';
+let res=await fetch(SUPABASE_URL+'/rest/v1/rpc/track_trades',{
+method:'POST',
+headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json'},
+body:JSON.stringify({phone_input:phone})
+});
+let data=await res.json();
+if(!res.ok){document.getElementById('trackResult').innerHTML='Error: '+JSON.stringify(data);return;}
+if(!data.length){document.getElementById('trackResult').innerHTML='<p>No trade found for this number.</p>';return;}
+document.getElementById('trackResult').innerHTML=data.map(t=>`
+<div style="background:#111;padding:14px;border-radius:12px;margin-top:12px;line-height:1.6">
+<b>${t.trade_type}</b> $${t.amount_usd}<br>
+Payout: <b>GH₵${Number(t.payout_ghs).toFixed(2)}</b><br>
+Status: <b style="color:${t.status==='Paid'?'#25D366':'#ffb020'}">${t.status}</b><br>
+<small>${new Date(t.created_at).toLocaleString()}</small>
+</div>`).join('');
+}
+  </script>
 </body>
 </html>
