@@ -212,7 +212,7 @@ function updateAuthUI(){
     form.style.display='block'; logout.style.display='none';
     msg.textContent='Login or create account to track your trades.';
   }
-  loadAmin();
+  loadAdmin();
 }
 db.auth.getSession().then(({data})=>{
   currentUser=data.session?.user||null; updateAuthUI();
