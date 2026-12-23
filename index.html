@@ -215,7 +215,7 @@ function updateAuthUI(){
 db.auth.getSession().then(({data})=>{
   currentUser=data.session?.user||null; updateAuthUI();
 });
-  async function loadMyTrades(){if(!currentUser)return;myTradesBox.style.display='block';const{data,error}=await db.from('trades').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});myTrades.innerHTML=error?error.message:(data.map(t=>'<p><b>'+(t.card_type||t.card||'Card')+'</b> $'+(t.amount_usd||t.amount||'')+' - GHS '+(t.payout_ghs||t.payout||'')+'<br>Status: '+(t.status||'pending')+'</p>').join('')||'No trades yet.')}
+  async function loadMyTrades(){if(!currentUser)return;myTradesBox.style.display='block';const{data,error}=await db.from('trades').select('*').eq('user_id',currentUser.id).order('created_at',{ascending:false});myTrades.innerHTML=error?error.message:(data.map(t=>'<p><b>'+(t.trade_type||'Card')+'</b> $'+t.amount_usd+' - GHS '+Number(t.payout_ghs||0).toFixed(2)+'<br>Status: '+(t.status||'pending')+'</p>').join('')||'No trades yet.')}
 db.auth.onAuthStateChange((e,s)=>{currentUser=s?.user||null;loadMyTrades()});
 </script>
   <a href="https://wa.me/233207431357?text=Hello%20MYLT%2C%20I%20want%20to%20sell%20gift%20card" target="_blank" style="position:fixed;right:18px;bottom:105px;background:#25D366;color:white;padding:14px 18px;border-radius:30px;font-weight:bold;text-decoration:none;z-index:999">💬 WhatsApp Us</a>
