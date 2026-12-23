@@ -132,6 +132,11 @@ loadRates();
 function calc(){let r=parseFloat(document.getElementById('type').value);let a=parseFloat(document.getElementById('amount').value)||0;document.getElementById('result').innerText='GH₵'+(r*a).toFixed(2);}
 function showPayout(){let p=document.getElementById('payout').value;document.getElementById('momoBox').classList.toggle('hidden',p!=='momo');document.getElementById('bankBox').classList.toggle('hidden',p!=='bank');}
 async function submitTrade(){
+  if(!currentUser){
+  alert('Please login first to submit a trade.');
+  document.getElementById('authCard').scrollIntoView({behavior:'smooth'});
+  return;
+}
 let sel=document.getElementById('type');let rate=parseFloat(sel.value);let amount=parseFloat(document.getElementById('amount').value);
 if(!document.getElementById('name').value||!amount){alert('Name and amount required');return;}
 document.getElementById('msg').innerText='Uploading photo...';
@@ -143,6 +148,7 @@ if(up.ok){imageUrl=SUPABASE_URL+'/storage/v1/object/public/trade-images/'+fileNa
 }
 document.getElementById('msg').innerText='Submitting...';
 let data={full_name:document.getElementById('name').value,phone:document.getElementById('phone').value,trade_type:sel.options[sel.selectedIndex].text,amount_usd:amount,rate_ghs:rate,payout_ghs:rate*amount,card_code_or_txid:document.getElementById('code').value,payout_method:document.getElementById('payout').value,momo_network:document.getElementById('network').value,momo_number:document.getElementById('momoNumber').value,momo_name:document.getElementById('momoName').value,bank_name:document.getElementById('bankName').value,bank_account_number:document.getElementById('bankAccount').value,bank_account_name:document.getElementById('bankAccountName').value,image_url:imageUrl,status:'Pending'};
+  data.user_id=currentUser.id;
 let res=await fetch(SUPABASE_URL+'/rest/v1/trades',{method:'POST',headers:{'apikey':SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},body:JSON.stringify(data)});
 if(res.ok){document.getElementById('msg').innerText='Success. Pending verification.';alert('MYLT: Submitted');}else{document.getElementById('msg').innerText='Error: '+await res.text();}
 }
