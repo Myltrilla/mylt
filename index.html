@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYLT - Trade Gift Cards & Crypto</title>
+<style>
+body{margin:0;font-family:Arial;background:#0b0b0f;color:#fff}
+header{padding:24px;text-align:center;background:#15151d}
+h1{color:#e50914;margin:0;font-size:44px;letter-spacing:3px}
+.card{background:#1a1a24;margin:15px;padding:20px;border-radius:16px}
+select,input,button{width:100%;padding:14px;margin:8px 0;border-radius:10px;border:0;font-size:16px;box-sizing:border-box}
+button{background:#e50914;color:#fff;font-weight:bold}
+.rate{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #333}
+.hidden{display:none}
+#result{font-size:26px;font-weight:bold;color:#25D366}
+label{font-size:14px;color:#ccc}
+</style>
+</head>
+<body>
+<header>
+<h1>MYLT</h1>
+<p>Trade Gift Cards & Crypto<br>Get Paid to MoMo or Bank</p>
+</header>
+
+<div class="card">
+<h2>Today's Rates</h2>
+<div class="rate"><span>Apple Physical</span><b>GH₵8.80 / $1</b></div>
+<div class="rate"><span>Apple E-code</span><b>GH₵8.20 / $1</b></div>
+<div class="rate"><span>Steam / Razer</span><b>GH₵8.50 / $1</b></div>
+<div class="rate"><span>Google Play</span><b>GH₵7.00 / $1</b></div>
+<div class="rate"><span>Amazon</span><b>GH₵4.80 / $1</b></div>
+<div class="rate"><span>USDT</span><b>GH₵10.70</b></div>
+</div>
+
+<div class="card">
+<h2>Submit Trade</h2>
+<label>Full Name</label>
+<input id="name" placeholder="Your full name">
+<label>Phone Number</label>
+<input id="phone" placeholder="05XXXXXXXX">
+
+<label>What are you trading?</label>
+<select id="type" onchange="calc()">
+<option value="8.80">Apple Physical</option>
+<option value="8.20">Apple E-code</option>
+<option value="8.50">Steam</option>
+<option value="8.50">Razer Gold</option>
+<option value="7.00">Google Play</option>
+<option value="4.80">Amazon</option>
+<option value="10.70">USDT Crypto</option>
+</select>
+
+<label>Amount in USD / USDT</label>
+<input id="amount" type="number" placeholder="e.g. 100" oninput="calc()">
+<p>You will receive:</p>
+<p id="result">GH₵0.00</p>
+
+<label>Gift Card Code / Crypto TXID</label>
+<input id="code" placeholder="Enter code or TXID">
+<label>Upload Card Picture / Proof</label>
+<input id="proof" type="file" accept="image/*">
+
+<h3>Payout Method</h3>
+<select id="payout" onchange="showPayout()">
+<option value="momo">Mobile Money</option>
+<option value="bank">Bank Transfer</option>
+</select>
+
+<div id="momoBox">
+<select id="network">
+<option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option>
+</select>
+<input id="momoNumber" placeholder="MoMo Number">
+<input id="momoName" placeholder="MoMo Account Name">
+</div>
+
+<div id="bankBox" class="hidden">
+<select id="bankName">
+<option>GCB Bank</option><option>Stanbic Bank</option><option>Absa Bank</option>
+<option>Ecobank</option><option>Fidelity Bank</option><option>Access Bank</option>
+<option>Zenith Bank</option><option>CalBank</option><option>Other Bank</option>
+</select>
+<input id="bankAccount" placeholder="Bank Account Number">
+<input id="bankAccountName" placeholder="Bank Account Name">
+</div>
+
+<button onclick="submitTrade()">Submit Trade</button>
+<p id="msg"></p>
+</div>
+
+<div class="card">
+<h2>How It Works</h2>
+<p>1. Submit your gift card or crypto in MYLT</p>
+<p>2. We verify it</p>
+<p>3. Status changes to Approved</p>
+<p>4. We pay your MoMo or Bank</p>
+<p><b>MoMo:</b> 5-30 mins after approval<br>
+<b>Bank:</b> 30 mins - 24 hours after approval</p>
+<p>MYLT will never ask for your MoMo PIN or bank password.</p>
+</div>
+
+<script>
+function calc(){
+let r=document.getElementById('type').value;
+let a=document.getElementById('amount').value||0;
+document.getElementById('result').innerText='GH₵'+(r*a).toFixed(2);
+}
+function showPayout(){
+let p=document.getElementById('payout').value;
+document.getElementById('momoBox').classList.toggle('hidden',p!=='momo');
+document.getElementById('bankBox').classList.toggle('hidden',p!=='bank');
+}
+function submitTrade(){
+document.getElementById('msg').innerText='Trade received. Status: Pending verification.';
+alert('MYLT: Trade submitted successfully. Status: Pending');
+}
+</script>
+</body>
+</html>
