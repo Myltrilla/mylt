@@ -60,6 +60,27 @@ label{font-size:14px;color:#ccc}
 
   <div class="card">
 <h2>Track Your Trade</h2>
+    <div class="card">
+<h2>Live Rates</h2>
+<div id="ratesTable">Loading rates...</div>
+<p style="color:#aaa">Rates update automatically. Final payout confirmed after card verification.</p>
+</div>
+
+<div class="card">
+<h2>Why Choose MYLT?</h2>
+<p>⚡ Fast verification and payout</p>
+<p>🔒 Secure trade submission</p>
+<p>📱 Track your trade status anytime</p>
+<p>💰 Best rates in Ghana</p>
+</div>
+
+<div class="card">
+<h2>FAQ</h2>
+<p><b>How long payout take?</b><br>Usually 5-30 minutes after verification.</p>
+<p><b>Which payout methods?</b><br>MTN MoMo, Telecel Cash, AirtelTigo Money, Bank Transfer.</p>
+<p><b>How I track trade?</b><br>Use Track Your Trade below with your phone number.</p>
+<p><b>Card rejected?</b><br>Status go show Rejected, contact support on WhatsApp.</p>
+</div>
 <label>Enter phone number used for trade</label>
 <input id="trackPhone" placeholder="05XXXXXXXX">
 <button onclick="trackTrade()">Track Status</button>
@@ -76,6 +97,7 @@ let sel=document.getElementById('type');
 data.forEach(r=>{
 for(let o of sel.options){if(o.text===r.trade_type){o.value=r.rate;}}
 });
+  document.getElementById('ratesTable').innerHTML=data.map(r=>`<div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #333"><span>${r.trade_type}</span><b style="color:#25D366">GH₵${r.rate}/$1</b></div>`).join('');
 calc();
 }catch(e){}
 }
