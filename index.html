@@ -68,6 +68,18 @@ label{font-size:14px;color:#ccc}
   <script>
 const SUPABASE_URL='https://uvxsoqyakbscxzvhbutp.supabase.co';
 const SUPABASE_KEY='sb_publishable_QBM83cErbDgIlArh9m-i4Q_pqoF0l2Z';
+    async function loadRates(){
+try{
+let res=await fetch(SUPABASE_URL+'/rest/v1/rates?select=*',{headers:{'apikey':SUPABASE_KEY}});
+let data=await res.json();
+let sel=document.getElementById('type');
+data.forEach(r=>{
+for(let o of sel.options){if(o.text===r.trade_type){o.value=r.rate;}}
+});
+calc();
+}catch(e){}
+}
+loadRates();
 function calc(){let r=parseFloat(document.getElementById('type').value);let a=parseFloat(document.getElementById('amount').value)||0;document.getElementById('result').innerText='GH₵'+(r*a).toFixed(2);}
 function showPayout(){let p=document.getElementById('payout').value;document.getElementById('momoBox').classList.toggle('hidden',p!=='momo');document.getElementById('bankBox').classList.toggle('hidden',p!=='bank');}
 async function submitTrade(){
