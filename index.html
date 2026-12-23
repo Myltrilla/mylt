@@ -24,11 +24,25 @@ p{line-height:1.65;color:#4b4658}
 .bottomNav{position:fixed;left:14px;right:14px;bottom:14px;max-width:720px;margin:auto;background:#fff;border-radius:24px;box-shadow:0 18px 45px rgba(0,0,0,.25);display:flex;justify-content:space-around;padding:12px 6px;z-index:998}
 .bottomNav a{text-decoration:none;color:#6d28d9;font-size:12px;font-weight:800;text-align:center}
 .bottomNav span{display:block;font-size:21px}
+  .rate{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid #eee9ff;font-weight:700}
+.brandGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.brand{border:0;border-radius:20px;padding:20px 8px;color:#fff;font-weight:900;cursor:pointer;text-align:center}
+.brand span{display:block;font-size:30px;margin-bottom:7px}
 </style>
 </head>
 <body>
 <header><h1>MYLT</h1><p>Trade Gift Cards & Crypto<br>Get Paid to MoMo or Bank</p></header>
-
+  <div class="card">
+<h2>Sell Gift Cards</h2>
+<div class="brandGrid">
+<button class="brand" style="background:#111" onclick="pickCard(0)"><span>🍎</span>Apple</button>
+<button class="brand" style="background:#171a21" onclick="pickCard(2)"><span>🎮</span>Steam</button>
+<button class="brand" style="background:#00a651" onclick="pickCard(3)"><span>🐍</span>Razer</button>
+<button class="brand" style="background:#ff9900" onclick="pickCard(5)"><span>📦</span>Amazon</button>
+<button class="brand" style="background:#4285f4" onclick="pickCard(4)"><span>▶️</span>Google Play</button>
+<button class="brand" style="background:#26a17b" onclick="pickCard(6)"><span>₮</span>USDT</button>
+</div>
+</div>
 <div class="card">
 <h2>Today's Rates</h2>
 <div class="rate"><span>Apple Physical</span><b>GH₵8.80 / $1</b></div>
@@ -39,7 +53,7 @@ p{line-height:1.65;color:#4b4658}
 <div class="rate"><span>USDT</span><b>GH₵10.70</b></div>
 </div>
 
-<div class="card">
+<div class="card" id="tradeCard">
 <h2>Submit Trade</h2>
 <label>Full Name</label><input id="name" placeholder="Your full name">
 <label>Phone</label><input id="phone" placeholder="05XXXXXXXX">
@@ -68,9 +82,9 @@ p{line-height:1.65;color:#4b4658}
 <button onclick="submitTrade()">Submit Trade</button><p id="msg"></p>
 </div>
 
-  <div class="card">
+  <div class="card" id="trackCard">
 <h2>Track Your Trade</h2>
-    <div class="card">
+    <div class="card" id="ratesCard">
 <h2>Live Rates</h2>
 <div id="ratesTable">Loading rates...</div>
 <p style="color:#aaa">Rates update automatically. Final payout confirmed after card verification.</p>
@@ -148,6 +162,11 @@ Payout: <b>GH₵${Number(t.payout_ghs).toFixed(2)}</b><br>
 Status: <b style="color:${t.status==='Paid'?'#25D366':'#ffb020'}">${t.status}</b><br>
 <small>${new Date(t.created_at).toLocaleString()}</small>
 </div>`).join('');
+}
+    function pickCard(i){
+document.getElementById('type').selectedIndex=i;
+calc();
+document.getElementById('tradeCard').scrollIntoView({behavior:'smooth'});
 }
   </script>
   <a href="https://wa.me/233207431357?text=Hello%20MYLT%2C%20I%20want%20to%20sell%20gift%20card" target="_blank" style="position:fixed;right:18px;bottom:105px;background:#25D366;color:white;padding:14px 18px;border-radius:30px;font-weight:bold;text-decoration:none;z-index:999">💬 WhatsApp Us</a>
