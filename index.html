@@ -18,10 +18,7 @@ label{font-size:14px;color:#ccc}
 </style>
 </head>
 <body>
-<header>
-<h1>MYLT</h1>
-<p>Trade Gift Cards & Crypto<br>Get Paid to MoMo or Bank</p>
-</header>
+<header><h1>MYLT</h1><p>Trade Gift Cards & Crypto<br>Get Paid to MoMo or Bank</p></header>
 
 <div class="card">
 <h2>Today's Rates</h2>
@@ -35,11 +32,8 @@ label{font-size:14px;color:#ccc}
 
 <div class="card">
 <h2>Submit Trade</h2>
-<label>Full Name</label>
-<input id="name" placeholder="Your full name">
-<label>Phone Number</label>
-<input id="phone" placeholder="05XXXXXXXX">
-
+<label>Full Name</label><input id="name" placeholder="Your full name">
+<label>Phone Number</label><input id="phone" placeholder="05XXXXXXXX">
 <label>What are you trading?</label>
 <select id="type" onchange="calc()">
 <option value="8.80">Apple Physical</option>
@@ -50,16 +44,11 @@ label{font-size:14px;color:#ccc}
 <option value="4.80">Amazon</option>
 <option value="10.70">USDT Crypto</option>
 </select>
-
 <label>Amount in USD / USDT</label>
 <input id="amount" type="number" placeholder="e.g. 100" oninput="calc()">
-<p>You will receive:</p>
-<p id="result">GH₵0.00</p>
-
+<p>You will receive:</p><p id="result">GH₵0.00</p>
 <label>Gift Card Code / Crypto TXID</label>
 <input id="code" placeholder="Enter code or TXID">
-<label>Upload Card Picture / Proof</label>
-<input id="proof" type="file" accept="image/*">
 
 <h3>Payout Method</h3>
 <select id="payout" onchange="showPayout()">
@@ -68,9 +57,7 @@ label{font-size:14px;color:#ccc}
 </select>
 
 <div id="momoBox">
-<select id="network">
-<option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option>
-</select>
+<select id="network"><option>MTN MoMo</option><option>Telecel Cash</option><option>AirtelTigo Money</option></select>
 <input id="momoNumber" placeholder="MoMo Number">
 <input id="momoName" placeholder="MoMo Account Name">
 </div>
@@ -91,19 +78,19 @@ label{font-size:14px;color:#ccc}
 
 <div class="card">
 <h2>How It Works</h2>
-<p>1. Submit your gift card or crypto in MYLT</p>
-<p>2. We verify it</p>
-<p>3. Status changes to Approved</p>
-<p>4. We pay your MoMo or Bank</p>
-<p><b>MoMo:</b> 5-30 mins after approval<br>
-<b>Bank:</b> 30 mins - 24 hours after approval</p>
+<p>1. Submit trade in MYLT</p><p>2. We verify it</p>
+<p>3. We pay your MoMo or Bank</p>
+<p><b>MoMo:</b> 5-30 mins after approval<br><b>Bank:</b> 30 mins - 24 hours</p>
 <p>MYLT will never ask for your MoMo PIN or bank password.</p>
 </div>
 
 <script>
+const SUPABASE_URL='https://uvxsoqykbscxzvhibutp.supabase.co';
+const SUPABASE_KEY='sb_publishable_QBM83cErbDgIlArh9m-i4Q_pqoF0l2Z';
+
 function calc(){
-let r=document.getElementById('type').value;
-let a=document.getElementById('amount').value||0;
+let r=parseFloat(document.getElementById('type').value);
+let a=parseFloat(document.getElementById('amount').value)||0;
 document.getElementById('result').innerText='GH₵'+(r*a).toFixed(2);
 }
 function showPayout(){
@@ -111,9 +98,43 @@ let p=document.getElementById('payout').value;
 document.getElementById('momoBox').classList.toggle('hidden',p!=='momo');
 document.getElementById('bankBox').classList.toggle('hidden',p!=='bank');
 }
-function submitTrade(){
-document.getElementById('msg').innerText='Trade received. Status: Pending verification.';
-alert('MYLT: Trade submitted successfully. Status: Pending');
+async function submitTrade(){
+let sel=document.getElementById('type');
+let rate=parseFloat(sel.value);
+let amount=parseFloat(document.getElementById('amount').value);
+if(!document.getElementById('name').value||!amount){
+alert('Please enter your name and amount');return;
+}
+let data={
+full_name:document.getElementById('name').value,
+phone:document.getElementById('phone').value,
+trade_type:sel.options[sel.selectedIndex].text,
+amount_usd:amount,
+rate_ghs:rate,
+payout_ghs:rate*amount,
+card_code_or_txid:document.getElementById('code').value,
+payout_method:document.getElementById('payout').value,
+momo_network:document.getElementById('network').value,
+momo_number:document.getElementById('momoNumber').value,
+momo_name:document.getElementById('momoName').value,
+bank_name:document.getElementById('bankName').value,
+bank_account_number:document.getElementById('bankAccount').value,
+bank_account_name:document.getElementById('bankAccountName').value,
+status:'Pending'
+};
+document.getElementById('msg').innerText='Submitting...';
+let res=await fetch(SUPABASE_URL+'/rest/v1/trades',{
+method:'POST',
+headers:{'apikey':SUPABASE_KEY,'Authorization':'Bearer '+SUPABASE_KEY,'Content-Type':'application/json','Prefer':'return=minimal'},
+body:JSON.stringify(data)
+});
+if(res.ok){
+document.getElementById('msg').innerText='Trade submitted successfully. Status: Pending verification.';
+alert('MYLT: Trade submitted. Status: Pending');
+}else{
+let t=await res.text();
+document.getElementById('msg').innerText='Error: '+t;
+}
 }
 </script>
 </body>
